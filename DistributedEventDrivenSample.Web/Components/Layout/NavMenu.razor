@@ -1,0 +1,102 @@
+﻿<nav class="navbar-nav">
+    <div class="nav-items">
+        <NavLink class="nav-item" href="" Match="NavLinkMatch.All">
+            <i class="bi bi-house-door-fill"></i>
+            <span>Home</span>
+        </NavLink>
+
+        <NavLink class="nav-item" href="orders">
+            <i class="bi bi-cart-check-fill"></i>
+            <span>Orders</span>
+        </NavLink>
+
+        <NavLink class="nav-item" href="orders/create">
+            <i class="bi bi-cart-plus-fill"></i>
+            <span>Create Order</span>
+        </NavLink>
+    </div>
+</nav>
+
+<style>
+    .navbar-nav {
+        display: flex;
+        align-items: center;
+    }
+
+    .nav-items {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.25rem;
+        border-radius: 0.5rem;
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        white-space: nowrap;
+        font-size: 0.95rem;
+    }
+
+    .nav-item i {
+        font-size: 1.1rem;
+    }
+
+    .nav-item:hover {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .nav-item.active {
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    @@media (max-width: 768px) {
+        .nav-items {
+            gap: 0.25rem;
+        }
+
+        .nav-item {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .nav-item span {
+            display: none;
+        }
+
+        .nav-item i {
+            font-size: 1.25rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .nav-items {
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            right: 1rem;
+            background: rgba(102, 126, 234, 0.98);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+
+        .navbar-nav.mobile-open .nav-items {
+            display: flex;
+        }
+
+        .nav-item span {
+            display: inline;
+        }
+    }
+</style>

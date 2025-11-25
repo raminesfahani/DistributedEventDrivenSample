@@ -1,0 +1,376 @@
+﻿@page "/"
+
+<PageTitle>Home - Event-Driven System</PageTitle>
+
+<div class="home-page">
+    <!-- Hero Section -->
+    <section class="hero-section fade-in">
+        <div class="hero-content text-center">
+            <div class="hero-icon mb-4">
+                <i class="bi bi-diagram-3-fill"></i>
+            </div>
+            <h1 class="hero-title mb-3">
+                Event-Driven Microservices
+            </h1>
+            <p class="hero-subtitle mb-4">
+                Distributed order processing system built with <strong>.NET 10</strong>, <strong>Apache Kafka</strong>, and <strong>.NET Aspire</strong>
+            </p>
+            <div class="hero-actions">
+                <a href="/orders" class="btn btn-primary btn-lg me-3">
+                    <i class="bi bi-cart-check"></i> View Orders
+                </a>
+                <a href="/orders/create" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-plus-circle"></i> Create Order
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4 slide-in-right" style="animation-delay: 0.1s;">
+                    <div class="feature-card">
+                        <div class="feature-icon bg-primary-gradient">
+                            <i class="bi bi-cart-fill"></i>
+                        </div>
+                        <h3 class="feature-title">Order Management</h3>
+                        <p class="feature-description">
+                            Create, track, and manage orders with real-time updates using SignalR and event-driven architecture.
+                        </p>
+                        <a href="/orders" class="feature-link">
+                            Explore Orders <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-4 slide-in-right" style="animation-delay: 0.2s;">
+                    <div class="feature-card">
+                        <div class="feature-icon bg-success-gradient">
+                            <i class="bi bi-credit-card-fill"></i>
+                        </div>
+                        <h3 class="feature-title">Payment Processing</h3>
+                        <p class="feature-description">
+                            Secure payment gateway integration with automatic status updates and transaction tracking.
+                        </p>
+                        <div class="feature-badge">
+                            <span class="badge bg-success">Live Integration</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4 slide-in-right" style="animation-delay: 0.3s;">
+                    <div class="feature-card">
+                        <div class="feature-icon bg-info-gradient">
+                            <i class="bi bi-diagram-2-fill"></i>
+                        </div>
+                        <h3 class="feature-title">Event Orchestration</h3>
+                        <p class="feature-description">
+                            Kafka-based event streaming ensures reliable, scalable communication between microservices.
+                        </p>
+                        <div class="feature-badge">
+                            <span class="badge bg-info">Real-time</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Stack Section -->
+    <section class="tech-stack-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Powered By Modern Technologies</h2>
+                <p class="section-subtitle">Built with industry-leading frameworks and tools</p>
+            </div>
+            
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-3 col-sm-6">
+                    <div class="tech-card">
+                        <i class="bi bi-microsoft tech-icon"></i>
+                        <h5>.NET 10</h5>
+                        <p class="text-muted">Latest framework</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="tech-card">
+                        <i class="bi bi-server tech-icon"></i>
+                        <h5>Apache Kafka</h5>
+                        <p class="text-muted">Event streaming</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="tech-card">
+                        <i class="bi bi-stars tech-icon"></i>
+                        <h5>.NET Aspire</h5>
+                        <p class="text-muted">Cloud-native</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="tech-card">
+                        <i class="bi bi-bootstrap tech-icon"></i>
+                        <h5>Blazor</h5>
+                        <p class="text-muted">Modern UI</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-card">
+                <h2 class="cta-title">Ready to Get Started?</h2>
+                <p class="cta-description">Create your first order and experience the power of event-driven architecture</p>
+                <a href="/orders/create" class="btn btn-light btn-lg">
+                    <i class="bi bi-cart-plus-fill"></i> Create Your First Order
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+    .home-page {
+        margin: -2rem -1.5rem;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 5rem 2rem;
+        text-align: center;
+    }
+
+    .hero-icon i {
+        font-size: 5rem;
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 1rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.25rem;
+        opacity: 0.95;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .hero-actions {
+        margin-top: 2rem;
+    }
+
+    .btn-outline-light {
+        border: 2px solid white;
+        color: white;
+        background: transparent;
+    }
+
+    .btn-outline-light:hover {
+        background: white;
+        color: #667eea;
+    }
+
+    /* Features Section */
+    .features-section {
+        padding: 4rem 2rem;
+        background: #f5f7fa;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 2rem;
+        height: 100%;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 1px solid #e2e8f0;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-icon i {
+        font-size: 2rem;
+        color: white;
+    }
+
+    .bg-primary-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .bg-success-gradient {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+
+    .bg-info-gradient {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .feature-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: #2d3748;
+    }
+
+    .feature-description {
+        color: #718096;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-link {
+        color: #667eea;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .feature-link:hover {
+        gap: 0.75rem;
+        color: #5568d3;
+    }
+
+    .feature-badge {
+        margin-top: 1rem;
+    }
+
+    /* Tech Stack Section */
+    .tech-stack-section {
+        padding: 4rem 2rem;
+        background: white;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+        font-size: 1.125rem;
+        color: #718096;
+    }
+
+    .tech-card {
+        text-align: center;
+        padding: 2rem 1rem;
+        border-radius: 1rem;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+
+    .tech-card:hover {
+        transform: translateY(-5px);
+        background: white;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .tech-icon {
+        font-size: 3rem;
+        color: #667eea;
+        margin-bottom: 1rem;
+    }
+
+    .tech-card h5 {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    /* CTA Section */
+    .cta-section {
+        padding: 4rem 2rem;
+        background: #f5f7fa;
+    }
+
+    .cta-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4rem 3rem;
+        border-radius: 1.5rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .cta-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .cta-description {
+        font-size: 1.125rem;
+        margin-bottom: 2rem;
+        opacity: 0.95;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .hero-section {
+            padding: 3rem 1rem;
+        }
+
+        .hero-title {
+            font-size: 2rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+        }
+
+        .hero-actions .btn {
+            display: block;
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+
+        .features-section,
+        .tech-stack-section,
+        .cta-section {
+            padding: 2rem 1rem;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+        }
+
+        .cta-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .cta-title {
+            font-size: 1.75rem;
+        }
+    }
+</style>

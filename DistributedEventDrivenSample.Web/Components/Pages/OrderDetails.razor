@@ -1,0 +1,566 @@
+@page "/orders/{OrderId:guid}"
+@using DistributedEventDrivenSample.Web.Models
+@using DistributedEventDrivenSample.Web.Services
+@using Microsoft.JSInterop
+@inject OrderServiceClient OrderService
+@inject PaymentServiceClient PaymentService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@inject OrderSignalRService SignalRService
+@implements IAsyncDisposable
+@rendermode InteractiveServer
+
+<PageTitle>Order Details - Event-Driven System</PageTitle>
+
+<div class="container mt-4 fade-in">
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>
+                <strong>Error:</strong> @errorMessage
+            </div>
+            <button type="button" class="btn-close" @onclick="@(() => errorMessage = null)"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>@successMessage</div>
+            <button type="button" class="btn-close" @onclick="@(() => successMessage = null)"></button>
+        </div>
+    }
+
+    @if (isLoading)
+    {
+        <div class="loading-state">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Loading order details...</p>
+        </div>
+    }
+    else if (order == null)
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i> Order not found
+        </div>
+        <button class="btn btn-primary" @onclick="@(() => Navigation.NavigateTo("/orders/create"))">
+            <i class="bi bi-plus-circle-fill"></i> Create New Order
+        </button>
+    }
+    else
+    {
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">
+                <i class="bi bi-receipt-cutoff text-primary"></i> Order Details
+                @if (SignalRService.IsConnected)
+                {
+                    <span class="badge bg-success ms-2 pulse" title="Real-time updates enabled">
+                        <i class="bi bi-wifi"></i> Live
+                    </span>
+                }
+            </h2>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary" @onclick="@(() => Navigation.NavigateTo("/orders"))">
+                    <i class="bi bi-arrow-left"></i> Back
+                </button>
+                @if (order.Status == "Pending")
+                {
+                    <button class="btn btn-danger" @onclick="CancelOrder" disabled="@isCancelling">
+                        @if (isCancelling)
+                        {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        }
+                        <i class="bi bi-x-circle-fill"></i> Cancel Order
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-receipt"></i> Order Information</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="text-muted small">
+                                    <i class="bi bi-hash"></i> Order ID
+                                </label>
+                                <p class="fw-bold font-monospace">@order.Id</p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted small">
+                                    <i class="bi bi-person-fill"></i> Customer ID
+                                </label>
+                                <p class="fw-bold">@order.CustomerId</p>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="text-muted small">
+                                    <i class="bi bi-flag-fill"></i> Order Status
+                                </label>
+                                <p><span class="badge @GetStatusBadgeClass(order.Status) fs-6">
+                                    <i class="@GetStatusIcon(order.Status)"></i> @order.Status
+                                </span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted small">
+                                    <i class="bi bi-credit-card-fill"></i> Payment Status
+                                </label>
+                                <p><span class="badge @GetPaymentStatusBadgeClass(order.PaymentStatus) fs-6">
+                                    <i class="@GetPaymentStatusIcon(order.PaymentStatus)"></i> @order.PaymentStatus
+                                </span></p>
+                            </div>
+                        </div>
+                        <hr />
+                        <h5 class="mb-3">
+                            <i class="bi bi-box-seam-fill"></i> Order Items
+                        </h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th><i class="bi bi-box"></i> Product</th>
+                                        <th class="text-center"><i class="bi bi-hash"></i> Quantity</th>
+                                        <th class="text-end"><i class="bi bi-currency-dollar"></i> Unit Price</th>
+                                        <th class="text-end"><i class="bi bi-calculator"></i> Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in order.Items)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold">
+                                                    <i class="bi bi-tag-fill text-primary me-1"></i>@item.ProductName
+                                                </div>
+                                                <small class="text-muted">@item.ProductId</small>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-info">@item.Quantity</span>
+                                            </td>
+                                            <td class="text-end">$@item.UnitPrice.ToString("N2")</td>
+                                            <td class="text-end fw-bold text-success">$@((item.Quantity * item.UnitPrice).ToString("N2"))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="3" class="text-end fw-bold">
+                                            <i class="bi bi-receipt"></i> Total:
+                                        </td>
+                                        <td class="text-end fw-bold fs-5 gradient-text">
+                                            $@order.TotalAmount.ToString("N2")
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card shadow-lg mb-4">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-diagram-3-fill"></i> Order Workflow</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="workflow-step">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="@GetWorkflowStepClass(1)">
+                                    <i class="bi bi-cart-check-fill"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <div class="fw-bold">Order Created</div>
+                                    <small class="text-muted">Order placed successfully</small>
+                                </div>
+                            </div>
+                            <div class="workflow-line @GetWorkflowLineClass(1)"></div>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="@GetWorkflowStepClass(2)">
+                                    <i class="bi bi-credit-card-fill"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <div class="fw-bold">Payment @GetPaymentWorkflowText()</div>
+                                    <small class="text-muted">@order.PaymentStatus</small>
+                                </div>
+                            </div>
+                            <div class="workflow-line @GetWorkflowLineClass(2)"></div>
+                            <div class="d-flex align-items-center">
+                                <div class="@GetWorkflowStepClass(3)">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <div class="fw-bold">Order @order.Status</div>
+                                    <small class="text-muted">
+                                        @if (order.Status == "Completed") 
+                                        { 
+                                            <span><i class="bi bi-truck"></i> Ready for delivery</span> 
+                                        }
+                                        else if (order.Status == "Cancelled") 
+                                        { 
+                                            <span><i class="bi bi-x-circle"></i> Order was cancelled</span> 
+                                        }
+                                        else 
+                                        { 
+                                            <span><i class="bi bi-hourglass-split"></i> Processing...</span> 
+                                        }
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        @if (order.Status == "Pending")
+                        {
+                            <div class="alert alert-info mt-4 mb-0">
+                                <i class="bi bi-info-circle-fill"></i>
+                                <small>Your order is being processed. Updates will appear automatically in real-time.</small>
+                            </div>
+                        }
+                        @if (order.Status == "Cancelled" && order.PaymentStatus == "Completed")
+                        {
+                            <div class="alert alert-warning mt-4 mb-0">
+                                <i class="bi bi-exclamation-triangle-fill"></i>
+                                <small>This order was cancelled. A refund has been initiated for the payment.</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+                
+                @if (payment != null)
+                {
+                    <div class="card shadow-lg">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0"><i class="bi bi-cash-coin"></i> Payment Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="text-muted small">
+                                    <i class="bi bi-hash"></i> Payment ID
+                                </label>
+                                <p class="fw-bold font-monospace small">@payment.Id</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-muted small">
+                                    <i class="bi bi-flag-fill"></i> Status
+                                </label>
+                                <p><span class="badge @GetPaymentStatusBadgeClass(payment.Status) fs-6">
+                                    <i class="@GetPaymentStatusIcon(payment.Status)"></i> @payment.Status
+                                </span></p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-muted small">
+                                    <i class="bi bi-currency-dollar"></i> Amount
+                                </label>
+                                <p class="fw-bold fs-4 gradient-text">$@payment.Amount.ToString("N2")</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="text-muted small">
+                                    <i class="bi bi-credit-card"></i> Method
+                                </label>
+                                <p><i class="bi bi-credit-card-fill text-primary"></i> @payment.Method</p>
+                            </div>
+                            @if (!string.IsNullOrEmpty(payment.TransactionId))
+                            {
+                                <div class="mb-3">
+                                    <label class="text-muted small">
+                                        <i class="bi bi-receipt"></i> Transaction ID
+                                    </label>
+                                    <p class="font-monospace small">@payment.TransactionId</p>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(payment.FailureReason))
+                            {
+                                <div class="alert alert-danger small mb-0">
+                                    <i class="bi bi-exclamation-octagon-fill"></i>
+                                    <strong>Failure Reason:</strong> @payment.FailureReason
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <button class="btn btn-outline-primary btn-lg" @onclick="@(() => Navigation.NavigateTo("/orders/create"))">
+                <i class="bi bi-plus-circle-fill"></i> Create Another Order
+            </button>
+        </div>
+    }
+</div>
+
+<style>
+    .workflow-step { 
+        position: relative; 
+    }
+    
+    .workflow-step-icon { 
+        width: 45px; 
+        height: 45px; 
+        border-radius: 50%; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        font-size: 1.3rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        transition: all 0.3s ease;
+    }
+    
+    .workflow-step-completed { 
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+    }
+    
+    .workflow-step-active { 
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white; 
+        animation: pulse 2s infinite;
+    }
+    
+    .workflow-step-pending { 
+        background: #6c757d; 
+        color: white; 
+        opacity: 0.5;
+    }
+    
+    .workflow-step-failed { 
+        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        color: white; 
+    }
+    
+    .workflow-line { 
+        width: 3px; 
+        height: 30px; 
+        margin-left: 21px; 
+        margin-bottom: 10px;
+        border-radius: 2px;
+    }
+    
+    .workflow-line-completed { 
+        background: linear-gradient(to bottom, #38ef7d, #11998e);
+    }
+    
+    .workflow-line-active { 
+        background: linear-gradient(to bottom, #38ef7d, #667eea);
+    }
+    
+    .workflow-line-pending { 
+        background: #dee2e6; 
+    }
+    
+    @@keyframes pulse { 
+        0%, 100% { 
+            opacity: 1; 
+            transform: scale(1);
+        } 
+        50% { 
+            opacity: 0.8; 
+            transform: scale(1.05);
+        } 
+    }
+</style>
+
+@code {
+    [Parameter]
+    public Guid OrderId { get; set; }
+
+    private OrderDto? order;
+    private PaymentDto? payment;
+    private bool isLoading = true;
+    private bool isCancelling = false;
+    private string? errorMessage;
+    private string? successMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOrderAsync();
+        SignalRService.OrderUpdated += OnOrderUpdated;
+        SignalRService.OrderCompleted += OnOrderCompleted;
+        SignalRService.OrderCancelled += OnOrderCancelled;
+        SignalRService.PaymentStatusChanged += OnPaymentStatusChanged;
+        await SignalRService.SubscribeToOrderAsync(OrderId);
+    }
+
+    private async Task LoadOrderAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            order = await OrderService.GetOrderAsync(OrderId);
+            if (order != null)
+            {
+                try { payment = await PaymentService.GetPaymentByOrderIdAsync(OrderId); }
+                catch { payment = null; }
+            }
+        }
+        catch (Exception ex) { errorMessage = $"Error loading order: {ex.Message}"; }
+        finally { isLoading = false; }
+    }
+
+    private async Task CancelOrder()
+    {
+        if (!await JSRuntime.InvokeAsync<bool>("confirm", "Are you sure you want to cancel this order?"))
+            return;
+        isCancelling = true;
+        errorMessage = null;
+        successMessage = null;
+        try
+        {
+            var success = await OrderService.CancelOrderAsync(OrderId);
+            if (success)
+            {
+                successMessage = "Order cancelled successfully.";
+                if (order?.PaymentStatus == "Completed")
+                    successMessage += " A refund will be processed shortly.";
+            }
+            else errorMessage = "Failed to cancel order.";
+        }
+        catch (Exception ex) { errorMessage = $"Error: {ex.Message}"; }
+        finally { isCancelling = false; }
+    }
+
+    private async Task OnOrderUpdated(OrderNotification notification)
+    {
+        if (notification.OrderId == OrderId)
+        {
+            OrderService.InvalidateCache(OrderId);
+            await LoadOrderAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task OnOrderCompleted(OrderNotification notification)
+    {
+        if (notification.OrderId == OrderId)
+        {
+            OrderService.InvalidateCache(OrderId);
+            successMessage = "Order completed! ??";
+            await LoadOrderAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task OnOrderCancelled(OrderNotification notification)
+    {
+        if (notification.OrderId == OrderId)
+        {
+            OrderService.InvalidateCache(OrderId);
+            await LoadOrderAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task OnPaymentStatusChanged(PaymentStatusNotification notification)
+    {
+        if (notification.OrderId == OrderId)
+        {
+            PaymentService.InvalidateCache(OrderId);
+            await LoadOrderAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private string GetStatusBadgeClass(string status) => status switch
+    {
+        "Completed" => "bg-success",
+        "Pending" => "bg-warning text-dark",
+        "Cancelled" => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private string GetStatusIcon(string status) => status switch
+    {
+        "Completed" => "bi bi-check-circle-fill",
+        "Pending" => "bi bi-clock-fill",
+        "Cancelled" => "bi bi-x-circle-fill",
+        _ => "bi bi-question-circle-fill"
+    };
+
+    private string GetPaymentStatusBadgeClass(string status) => status switch
+    {
+        "Completed" => "bg-success",
+        "Processing" => "bg-info",
+        "Pending" => "bg-warning text-dark",
+        "Failed" => "bg-danger",
+        "Refunded" => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+
+    private string GetPaymentStatusIcon(string status) => status switch
+    {
+        "Completed" => "bi bi-check-circle-fill",
+        "Processing" => "bi bi-arrow-repeat",
+        "Pending" => "bi bi-hourglass-split",
+        "Failed" => "bi bi-x-circle-fill",
+        "Refunded" => "bi bi-arrow-counterclockwise",
+        _ => "bi bi-question-circle-fill"
+    };
+
+    private string GetWorkflowStepClass(int step)
+    {
+        var baseClass = "workflow-step-icon ";
+        if (step == 1) return baseClass + "workflow-step-completed";
+        if (step == 2)
+        {
+            if (order?.PaymentStatus == "Completed" || order?.PaymentStatus == "Refunded")
+                return baseClass + "workflow-step-completed";
+            else if (order?.PaymentStatus == "Processing" || order?.PaymentStatus == "Pending")
+                return baseClass + "workflow-step-active";
+            else if (order?.PaymentStatus == "Failed")
+                return baseClass + "workflow-step-failed";
+        }
+        if (step == 3)
+        {
+            if (order?.Status == "Completed") return baseClass + "workflow-step-completed";
+            else if (order?.Status == "Cancelled") return baseClass + "workflow-step-failed";
+        }
+        return baseClass + "workflow-step-pending";
+    }
+
+    private string GetWorkflowLineClass(int line)
+    {
+        var baseClass = "workflow-line ";
+        if (line == 1)
+        {
+            if (order?.PaymentStatus == "Completed" || order?.PaymentStatus == "Refunded")
+                return baseClass + "workflow-line-completed";
+            else if (order?.PaymentStatus == "Processing" || order?.PaymentStatus == "Pending")
+                return baseClass + "workflow-line-active";
+        }
+        if (line == 2)
+        {
+            if (order?.Status == "Completed") return baseClass + "workflow-line-completed";
+            else if (order?.PaymentStatus == "Completed" || order?.PaymentStatus == "Refunded")
+                return baseClass + "workflow-line-active";
+        }
+        return baseClass + "workflow-line-pending";
+    }
+
+    private string GetPaymentWorkflowText() => order?.PaymentStatus switch
+    {
+        "Completed" => "Completed",
+        "Processing" => "Processing",
+        "Pending" => "Pending",
+        "Failed" => "Failed",
+        "Refunded" => "Refunded",
+        _ => "Unknown"
+    };
+
+    public async ValueTask DisposeAsync()
+    {
+        SignalRService.OrderUpdated -= OnOrderUpdated;
+        SignalRService.OrderCompleted -= OnOrderCompleted;
+        SignalRService.OrderCancelled -= OnOrderCancelled;
+        SignalRService.PaymentStatusChanged -= OnPaymentStatusChanged;
+        await SignalRService.UnsubscribeFromOrderAsync(OrderId);
+    }
+}

@@ -1,0 +1,30 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="aspire-manifest.json" />
+    <File Path="CHANGELOG.md" />
+    <File Path="cleanup-outbox.ps1" />
+    <File Path="CONTRIBUTING.md" />
+    <File Path="deploy.ps1" />
+    <File Path="docker-compose.yml" />
+    <File Path="init-db.sql" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+    <File Path="SECURITY.md" />
+    <File Path="verify-net10.ps1" />
+  </Folder>
+  <Project Path="DistributedEventDrivenSample.AppHost/DistributedEventDrivenSample.AppHost.csproj" />
+  <Project Path="DistributedEventDrivenSample.Messaging/DistributedEventDrivenSample.Messaging.csproj" />
+  <Project Path="DistributedEventDrivenSample.OrderService.API/DistributedEventDrivenSample.OrderService.API.csproj" />
+  <Project Path="DistributedEventDrivenSample.OrderService.Application/DistributedEventDrivenSample.OrderService.Application.csproj" />
+  <Project Path="DistributedEventDrivenSample.OrderService.Domain/DistributedEventDrivenSample.OrderService.Domain.csproj" />
+  <Project Path="DistributedEventDrivenSample.OrderService.Infrastructure/DistributedEventDrivenSample.OrderService.Infrastructure.csproj" />
+  <Project Path="DistributedEventDrivenSample.PaymentService.API/DistributedEventDrivenSample.PaymentService.API.csproj" />
+  <Project Path="DistributedEventDrivenSample.PaymentService.Application/DistributedEventDrivenSample.PaymentService.Application.csproj" />
+  <Project Path="DistributedEventDrivenSample.PaymentService.Domain/DistributedEventDrivenSample.PaymentService.Domain.csproj" />
+  <Project Path="DistributedEventDrivenSample.PaymentService.Infrastructure/DistributedEventDrivenSample.PaymentService.Infrastructure.csproj" />
+  <Project Path="DistributedEventDrivenSample.ServiceDefaults/DistributedEventDrivenSample.ServiceDefaults.csproj" />
+  <Project Path="DistributedEventDrivenSample.SharedKernel/DistributedEventDrivenSample.SharedKernel.csproj" />
+  <Project Path="DistributedEventDrivenSample.Web/DistributedEventDrivenSample.Web.csproj" />
+</Solution>

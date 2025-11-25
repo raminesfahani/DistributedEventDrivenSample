@@ -1,0 +1,216 @@
+@page "/orders/create"
+@using DistributedEventDrivenSample.Web.Models
+@using DistributedEventDrivenSample.Web.Services
+@inject OrderServiceClient OrderService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Create Order - Event-Driven System</PageTitle>
+
+<div class="container mt-4 fade-in">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-lg">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="bi bi-cart-plus-fill"></i> Create New Order
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <div>
+                                <strong>Error:</strong> @errorMessage
+                            </div>
+                            <button type="button" class="btn-close" @onclick="@(() => errorMessage = null)"></button>
+                        </div>
+                    }
+
+                    @if (isCreating)
+                    {
+                        <div class="loading-state">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Creating order...</span>
+                            </div>
+                            <p class="mt-3 text-muted">Creating your order...</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <EditForm Model="@orderRequest" OnValidSubmit="@SubmitOrder">
+                            <DataAnnotationsValidator />
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-person-fill"></i> Customer ID
+                                </label>
+                                <InputText @bind-Value="orderRequest.CustomerId" class="form-control" placeholder="Enter customer ID" />
+                            </div>
+
+                            <hr class="my-4" />
+
+                            <h5 class="mb-3">
+                                <i class="bi bi-box-seam-fill"></i> Order Items
+                            </h5>
+
+                            @for (int i = 0; i < orderRequest.Items.Count; i++)
+                            {
+                                var index = i;
+                                var item = orderRequest.Items[index];
+                                <div class="card mb-3 border slide-in-right" style="animation-delay: @(index * 0.1)s;">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <h6 class="mb-0">
+                                                <i class="bi bi-box text-primary"></i> Item #@(index + 1)
+                                            </h6>
+                                            @if (orderRequest.Items.Count > 1)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => RemoveItem(index))">
+                                                    <i class="bi bi-trash-fill"></i> Remove
+                                                </button>
+                                            }
+                                        </div>
+
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">
+                                                    <i class="bi bi-upc-scan"></i> Product ID
+                                                </label>
+                                                <InputText @bind-Value="item.ProductId" class="form-control" placeholder="e.g., laptop-001" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">
+                                                    <i class="bi bi-tag-fill"></i> Product Name
+                                                </label>
+                                                <InputText @bind-Value="item.ProductName" class="form-control" placeholder="e.g., MacBook Pro" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">
+                                                    <i class="bi bi-hash"></i> Quantity
+                                                </label>
+                                                <InputNumber @bind-Value="item.Quantity" class="form-control" min="1" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">
+                                                    <i class="bi bi-currency-dollar"></i> Unit Price
+                                                </label>
+                                                <InputNumber @bind-Value="item.UnitPrice" class="form-control" step="0.01" min="0" />
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-3 p-2 bg-light rounded">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="text-muted">
+                                                    <i class="bi bi-calculator"></i> Subtotal:
+                                                </span>
+                                                <strong class="text-primary fs-5">
+                                                    $@((item.Quantity * item.UnitPrice).ToString("N2"))
+                                                </strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            <button type="button" class="btn btn-outline-primary mb-4" @onclick="AddItem">
+                                <i class="bi bi-plus-circle-fill"></i> Add Another Item
+                            </button>
+
+                            <hr class="my-4" />
+
+                            <div class="card bg-light border-0 mb-4">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">
+                                            <i class="bi bi-receipt"></i> Total Amount:
+                                        </h5>
+                                        <h3 class="mb-0 gradient-text">
+                                            $@CalculateTotal().ToString("N2")
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check-circle-fill"></i> Create Order
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" @onclick="@(() => Navigation.NavigateTo("/orders"))">
+                                    <i class="bi bi-arrow-left"></i> Back to Orders
+                                </button>
+                            </div>
+                        </EditForm>
+                    }
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <small class="text-muted">
+                    <i class="bi bi-info-circle-fill"></i> 
+                    Your order will be processed through our event-driven architecture with real-time updates
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private CreateOrderRequest orderRequest = new();
+    private string? errorMessage;
+    private bool isCreating = false;
+
+    protected override void OnInitialized()
+    {
+        var guid = Guid.NewGuid().ToString("N");
+        orderRequest.CustomerId = $"customer-{guid[..8]}";
+        orderRequest.Items.Add(new OrderItemRequest());
+    }
+
+    private void AddItem()
+    {
+        orderRequest.Items.Add(new OrderItemRequest());
+    }
+
+    private void RemoveItem(int index)
+    {
+        if (orderRequest.Items.Count > 1)
+        {
+            orderRequest.Items.RemoveAt(index);
+        }
+    }
+
+    private decimal CalculateTotal()
+    {
+        return orderRequest.Items.Sum(i => i.Quantity * i.UnitPrice);
+    }
+
+    private async Task SubmitOrder()
+    {
+        errorMessage = null;
+        isCreating = true;
+
+        try
+        {
+            var response = await OrderService.CreateOrderAsync(orderRequest);
+
+            if (response != null)
+            {
+                Navigation.NavigateTo($"/orders/{response.OrderId}");
+            }
+            else
+            {
+                errorMessage = "Failed to create order. Please try again.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            isCreating = false;
+        }
+    }
+}

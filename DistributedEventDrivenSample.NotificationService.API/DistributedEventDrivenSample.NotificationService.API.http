@@ -1,0 +1,6 @@
+@DistributedEventDrivenSample.NotificationService.API_HostAddress = http://localhost:5285
+
+GET {{DistributedEventDrivenSample.NotificationService.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

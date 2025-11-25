@@ -1,0 +1,6 @@
+@DistributedEventDrivenSample.OrderService.API_HostAddress = http://localhost:5138
+
+GET {{DistributedEventDrivenSample.OrderService.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

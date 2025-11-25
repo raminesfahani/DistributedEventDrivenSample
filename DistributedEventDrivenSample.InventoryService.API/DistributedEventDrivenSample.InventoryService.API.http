@@ -1,0 +1,6 @@
+@DistributedEventDrivenSample.InventoryService.API_HostAddress = http://localhost:5233
+
+GET {{DistributedEventDrivenSample.InventoryService.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
